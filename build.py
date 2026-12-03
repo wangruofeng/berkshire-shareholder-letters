@@ -51,7 +51,8 @@ def shell(titles, body, prefix=''):
 <nav><a class="source" href="{prefix}index.html#authors">{bi('按作者浏览','Authors')}</a>
 <button type="button" class="language-toggle"><span data-l="zh" lang="en">EN</span><span data-l="en" lang="zh-CN">简中</span></button>
 <a class="repo-link" href="https://github.com/wangruofeng/berkshire-shareholder-letters" aria-label="GitHub"><img src="{prefix}assets/github.svg" width="18" height="18" alt=""></a></nav></div></header>
-{body}<footer><a href="{prefix}index.html">{bi(*SITE)}</a><a href="{prefix}disclaimer.html">{bi("免责声明", "Disclaimer")}</a><a href="https://www.berkshirehathaway.com/">{bi('伯克希尔官网','Official website')}</a></footer>
+{body}<footer><a href="{prefix}index.html">{bi(*SITE)}</a><a href="{prefix}disclaimer.html">{bi("免责声明", "Disclaimer")}</a>
+<a href="https://x.com/oneruofeng" aria-label="X @oneruofeng">X</a><a href="https://www.berkshirehathaway.com/">{bi('伯克希尔官网','Official website')}</a></footer>
 <script src="{prefix}assets/reader.js?v=2"></script></body></html>'''
 
 

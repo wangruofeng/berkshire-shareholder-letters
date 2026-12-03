@@ -54,4 +54,4 @@ GitHub Pages 从 `main` 分支根目录发布静态页面。修改内容或模�
 
 ## 维护者
 
-Ruofeng Wang · [X @oneruofeng](https://x.com/oneruofeng)
+[@oneruofeng](https://x.com/oneruofeng)
