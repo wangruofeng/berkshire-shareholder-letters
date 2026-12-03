@@ -127,7 +127,7 @@ def indexes():
         matches = [(k,r) for k,rs in ROWS.items() for r in rs if a in r['authors']+r.get('contributors',[])]
         people.append(f'<a href="authors/{a}.html">{bi(*names)}</a>')
         heading = section_title(bi(*names), year_span([r for _, r in matches]))
-        if a in ('warren-buffett', 'charlie-munger'):
+        if any((ROOT/'authors'/f'{a}.{lang}.md').is_file() for lang in ('zh', 'en')):
             heading = (f'<div class="document guide"><div class="doc-head"><h1>{bi(*names)}</h1></div>'
                        f'{bilingual_articles("authors", a)}</div>'
                        + section_title(bi('收录的股东信', 'Letters in the archive'), year_span([r for _, r in matches])))
