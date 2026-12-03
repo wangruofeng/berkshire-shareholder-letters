@@ -85,7 +85,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .archive-row b { font: 500 29px/1.1 var(--serif); }
 .archive-row time, .archive-row .count { color: var(--sub); font-size: 13px; }
 li .archive-row:hover { background: var(--surface); }
-footer { margin-top: 64px; padding-block: 24px; color: var(--sub); display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+footer { flex-wrap: wrap; margin-top: 64px; padding-block: 24px; color: var(--sub); display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
 .reading { display: grid; grid-template-columns: minmax(170px,215px) minmax(0,1fr); gap: clamp(24px,5vw,76px); margin-top: 42px; }
 .side-inner { position: sticky; top: 95px; max-height: calc(100vh - 112px); overflow-y: auto; }
 .back { display: block; font-size: 14px; margin-bottom: 22px; }

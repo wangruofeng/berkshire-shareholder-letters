@@ -45,13 +45,13 @@ def shell(titles, body, prefix=''):
     return f'''<!doctype html><html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="{prefix}favicon.ico" type="image/x-icon">
-<title data-zh="{zh}" data-en="{en}">{zh}</title><link rel="stylesheet" href="{prefix}assets/style.css?v=3">
+<title data-zh="{zh}" data-en="{en}">{zh}</title><link rel="stylesheet" href="{prefix}assets/style.css?v=4">
 <script src="{prefix}assets/language.js"></script></head><body>
 <header><div class="bar"><a href="{prefix}index.html" class="brand"><i aria-hidden="true">B</i>Berkshire <small>{bi('股东信档案','Letter Archive')}</small></a>
 <nav><a class="source" href="{prefix}index.html#authors">{bi('按作者浏览','Authors')}</a>
-<a class="repo-link" href="https://github.com/wangruofeng/berkshire-shareholder-letters" aria-label="GitHub"><img src="{prefix}assets/github.svg" width="18" height="18" alt=""></a>
-<button type="button" class="language-toggle"><span data-l="zh" lang="en">EN</span><span data-l="en" lang="zh-CN">简中</span></button></nav></div></header>
-{body}<footer><a href="{prefix}index.html">{bi(*SITE)}</a><a href="https://www.berkshirehathaway.com/">{bi('伯克希尔官网','Official website')}</a></footer>
+<button type="button" class="language-toggle"><span data-l="zh" lang="en">EN</span><span data-l="en" lang="zh-CN">简中</span></button>
+<a class="repo-link" href="https://github.com/wangruofeng/berkshire-shareholder-letters" aria-label="GitHub"><img src="{prefix}assets/github.svg" width="18" height="18" alt=""></a></nav></div></header>
+{body}<footer><a href="{prefix}index.html">{bi(*SITE)}</a><a href="{prefix}disclaimer.html">{bi("免责声明", "Disclaimer")}</a><a href="https://www.berkshirehathaway.com/">{bi('伯克希尔官网','Official website')}</a></footer>
 <script src="{prefix}assets/reader.js?v=2"></script></body></html>'''
 
 
@@ -108,6 +108,22 @@ def indexes():
 <div class="collection-grid">{"".join(cards)}</div></section><section id="authors">{section_title(bi('按作者浏览','Authors'),'')}
 <div class="author-links">{"".join(people)}</div></section></main>'''
     save('index.html',shell(SITE,body))
+
+
+def disclaimer():
+    title = ('免责声明', 'Disclaimer')
+    paragraphs = [
+        ('本站由读者独立维护，与伯克希尔·哈撒韦及韦斯科金融无隶属关系。股东信反映作者在撰写当时的观点，供历史研究与阅读参考，不构成投资建议。',
+         'Readers maintain this archive independently of Berkshire Hathaway and Wesco Financial. The letters reflect their authors’ views at the time of writing. They are provided for historical research and do not constitute investment advice.'),
+        ('中文译文仅供对照阅读。如对措辞、金额或财年有疑问，请以各信件页面链接的官方英文原件为准。',
+         'The Chinese translations are unofficial. For exact wording, figures and fiscal years, consult the official English original linked on each letter’s page.'),
+        ('网站生成器、界面脚本和样式采用 MIT 许可证。股东信原件、译文、图片和字体各有权利归属，使用时请查阅相应的来源和许可说明。',
+         'The site generator, interface scripts and styles are licensed under MIT. The letters, translations, images and fonts have their own rights holders. Consult their source and license notices before reuse.'),
+    ]
+    prose = ''.join(f'<p>{bi(*pair)}</p>' for pair in paragraphs)
+    body = f'''<main class="home catalog-page"><div class="document"><div class="doc-head"><h1>{bi(*title)}</h1></div>
+<article>{prose}<p class="source-links"><a href="LICENSE">{bi("查看 MIT 许可证", "Read the MIT License")}</a></p></article></div></main>'''
+    save('disclaimer.html', shell(title, body))
 
 
 def article(folder, lang, base):
@@ -170,6 +186,7 @@ def reader(key, row, idx):
 if __name__=='__main__':
     validate_catalogs()
     indexes()
+    disclaimer()
     for series, rows in ROWS.items():
         for i, row in enumerate(rows):
             reader(series,row,i)
