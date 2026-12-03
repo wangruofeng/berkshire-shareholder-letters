@@ -45,13 +45,14 @@ def shell(titles, body, prefix=''):
     return f'''<!doctype html><html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="{prefix}favicon.ico" type="image/x-icon">
-<title data-zh="{zh}" data-en="{en}">{zh}</title><link rel="stylesheet" href="{prefix}assets/style.css">
+<title data-zh="{zh}" data-en="{en}">{zh}</title><link rel="stylesheet" href="{prefix}assets/style.css?v=2">
 <script src="{prefix}assets/language.js"></script></head><body>
 <header><div class="bar"><a href="{prefix}index.html" class="brand"><i aria-hidden="true">B</i>Berkshire <small>{bi('股东信档案','Letter Archive')}</small></a>
-<nav><a class="source" href="{prefix}index.html#authors">{bi('按作者浏览','Authors')}</a><div class="switch">
-<button type="button" data-switch="zh" lang="zh-CN">简中</button><button type="button" data-switch="en" lang="en">EN</button></div></nav></div></header>
+<nav><a class="source" href="{prefix}index.html#authors">{bi('按作者浏览','Authors')}</a>
+<a class="repo-link" href="https://github.com/wangruofeng/berkshire-shareholder-letters">GitHub</a>
+<button type="button" class="language-toggle"><span data-l="zh" lang="en">EN</span><span data-l="en" lang="zh-CN">简中</span></button></nav></div></header>
 {body}<footer><a href="{prefix}index.html">{bi(*SITE)}</a><a href="https://www.berkshirehathaway.com/">{bi('伯克希尔官网','Official website')}</a></footer>
-<script src="{prefix}assets/reader.js"></script></body></html>'''
+<script src="{prefix}assets/reader.js?v=2"></script></body></html>'''
 
 
 def author_links(row, prefix):

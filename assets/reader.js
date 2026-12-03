@@ -1,9 +1,9 @@
 const root = document.documentElement;
-const switches = document.querySelectorAll('[data-switch]');
+const languageToggle = document.querySelector('.language-toggle');
 const lang = () => root.dataset.lang;
 
 function refreshNavigation() {
-  switches.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.switch === lang())));
+  languageToggle.setAttribute('aria-label', lang() === 'zh' ? '切换到英文（EN）' : 'Switch to Simplified Chinese (简中)');
   for (const link of document.querySelectorAll('a[href]')) {
     const href = link.getAttribute('href');
     if (href.startsWith('#') || !/\.html(?:[?#]|$)/.test(href) || link.closest('article') || link.classList.contains('original')) continue;
@@ -37,7 +37,7 @@ function switchLanguage(next) {
   if (target && section) window.scrollBy(0, target.getBoundingClientRect().top + progress * target.offsetHeight - marker);
 }
 
-switches.forEach(button => button.addEventListener('click', () => switchLanguage(button.dataset.switch)));
+languageToggle.addEventListener('click', () => switchLanguage(lang() === 'zh' ? 'en' : 'zh'));
 document.querySelector('#year')?.addEventListener('change', event => {
   location.href = event.target.value + '.html?lang=' + lang();
 });
