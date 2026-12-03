@@ -19,6 +19,9 @@ GUIDES = {
     'shares': ('A 类股与 B 类股', 'Class A and Class B shares'),
     'books': ('巴菲特与芒格书目', 'Buffett and Munger in print'),
     'history': ('公司沿革', 'Company history'),
+    'owners-manual': ('《股东手册》导读', 'Reading the Owner’s Manual'),
+    'wesco-merger': ('韦斯科并购始末', 'The Wesco merger'),
+    'buffett-and-munger': ('巴菲特与芒格对读', 'Reading Buffett and Munger together'),
 }
 
 

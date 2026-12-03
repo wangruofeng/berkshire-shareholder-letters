@@ -16,6 +16,10 @@ Buffett and Munger bought See’s Candies through Blue Chip Stamps in 1972. See�
 
 In 1996 Berkshire bought the GEICO shares it did not already own, making the motor insurer a wholly owned subsidiary. Berkshire later expanded its utility and energy operations through MidAmerican and completed the BNSF railroad acquisition in 2010. Railways and power networks needed sustained investment on a scale that See’s did not. They gave Berkshire a place to reinvest growing amounts of capital. [GEICO acquisition record](https://www.berkshirehathaway.com/1998ar/statements.html) · [Fiscal 2009 letter](../read/berkshire/2009.html?lang=en)
 
-## 2025–2026 · A new signature on the annual letter
+## 2025–2026 · Succession in the executive office and the boardroom
 
 In May 2025 the board appointed Greg Abel president and chief executive, effective January 1, 2026. Abel then wrote his first annual letter. It appeared in 2026 and is filed under fiscal 2025 in this archive. [Board announcement](https://www.berkshirehathaway.com/news/may0525.pdf) · [Abel’s first annual letter](../read/berkshire/2025.html?lang=en)
+
+**September 18, 2026 · The board chair changes hands.** The board elected Howard G. Buffett, a director since 1993, as its chairman. Warren Buffett became chairman emeritus and remained a director at the time. Greg Abel ran the business as CEO, while Howard chaired the board. On the second page of the announcement Warren wrote to shareholders about the operating decisions Abel had already taken on independently. [Board announcement and Warren’s shareholder letter](https://www.berkshirehathaway.com/news/sep1826.pdf)
+
+**November and December · Two documents after the handover.** In his November 16 Thanksgiving message, Warren announced a personal gift. He would convert 6,150 A shares into 9,225,000 B shares for donation to four family foundations. On December 1, Berkshire announced Warren’s death at 96 and published a tribute by Abel. Both the executive and board transitions had already taken place. [Thanksgiving message](https://www.berkshirehathaway.com/news/nov1626.pdf) · [Company announcement and Abel’s tribute](https://www.berkshirehathaway.com/dec0126.pdf)
