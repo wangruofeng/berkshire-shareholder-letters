@@ -188,3 +188,8 @@ article li { margin-block: .4em; }
   .brand i { grid-row: span 2; }
   .brand small { grid-column: 2; }
 }
+
+#guides { margin-top: 36px; scroll-margin-top: 85px; }
+.guide article a { text-decoration: underline; text-underline-offset: 3px; }
+.guide table { min-width: 0; table-layout: fixed; }
+.guide th, .guide td { text-align: left; white-space: normal; overflow-wrap: anywhere; }

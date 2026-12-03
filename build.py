@@ -15,6 +15,13 @@ ROWS = {key: sorted(json.loads((DATA / key / 'catalog.json').read_text()),
 SITE = ('伯克希尔·哈撒韦股东信档案', 'Berkshire Hathaway Shareholder Letters')
 
 
+GUIDES = {
+    'shares': ('A 类股与 B 类股', 'Class A and Class B shares'),
+    'books': ('巴菲特与芒格书目', 'Buffett and Munger in print'),
+    'history': ('公司沿革', 'Company history'),
+}
+
+
 def bi(zh, en):
     return f'<span data-l="zh">{escape(zh)}</span><span data-l="en" lang="en">{escape(en)}</span>'
 
@@ -45,7 +52,7 @@ def shell(titles, body, prefix=''):
     return f'''<!doctype html><html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="{prefix}favicon.ico" type="image/x-icon">
-<title data-zh="{zh}" data-en="{en}">{zh}</title><link rel="stylesheet" href="{prefix}assets/style.css?v=6">
+<title data-zh="{zh}" data-en="{en}">{zh}</title><link rel="stylesheet" href="{prefix}assets/style.css?v=7">
 <script src="{prefix}assets/language.js"></script></head><body>
 <header><div class="bar"><a href="{prefix}index.html" class="brand"><i aria-hidden="true">B</i>Berkshire <small>{bi('股东信档案','Letter Archive')}</small></a>
 <nav><a class="source" href="{prefix}index.html#authors">{bi('按作者浏览','Authors')}</a>
@@ -101,6 +108,7 @@ def indexes():
         body = f'''<main class="home catalog-page"><a class="back" href="../index.html#authors">{bi('作者目录','Authors')}</a>
 {section_title(bi(*names),year_span([r for _,r in matches]))}{listings(matches,'../',True)}</main>'''
         save(f'authors/{a}.html',shell(names,body,'../'))
+    guides = ''.join(f'<a href="guides/{key}.html">{bi(*title)}</a>' for key, title in GUIDES.items())
     latest = ROWS['berkshire'][0]['year']
     body = f'''<main class="home"><section class="hero"><div class="intro"><div class="kicker">BERKSHIRE HATHAWAY</div>
 <h1>{bi('股东信档案','Shareholder Letters')}</h1><p>{bi('按发行公司、作者和财年查阅股东信，切换简体中文与英文阅读。','Browse letters by company, author and fiscal year in Chinese and English.')}</p>
@@ -108,8 +116,22 @@ def indexes():
 <div class="facsimile" aria-hidden="true"><div class="paper"><img src="assets/berkshire-cover.jpg" alt=""></div></div></section>
 <section class="catalog" id="catalog">{section_title(bi('按发行公司浏览','Collections'),bi(f'{sum(map(len,ROWS.values()))} 封',f'{sum(map(len,ROWS.values()))} letters'))}
 <div class="collection-grid">{"".join(cards)}</div></section><section id="authors">{section_title(bi('按作者浏览','Authors'),'')}
-<div class="author-links">{"".join(people)}</div></section></main>'''
+<div class="author-links">{"".join(people)}</div></section>
+<section id="guides">{section_title(bi("伯克希尔资料", "Berkshire reference"), "")}<div class="author-links">{guides}</div></section></main>'''
     save('index.html',shell(SITE,body))
+
+
+def reference_pages():
+    for key, title in GUIDES.items():
+        texts = []
+        for lang, locale in [('zh', 'zh-CN'), ('en', 'en')]:
+            source = ROOT/'guides'/f'{key}.{lang}.md'
+            fragment = subprocess.check_output(['pandoc', '-f', 'gfm', '-t', 'html5',
+                '--id-prefix', lang+'-', str(source)], text=True)
+            texts.append(f'<article data-l="{lang}" lang="{locale}">{fragment}</article>')
+        body = f'''<main class="home catalog-page guide"><a class="back" href="../index.html#guides">{bi('伯克希尔资料','Berkshire reference')}</a>
+<div class="document"><div class="doc-head"><h1>{bi(*title)}</h1></div>{''.join(texts)}</div></main>'''
+        save(f'guides/{key}.html', shell(title, body, '../'))
 
 
 def disclaimer():
@@ -188,6 +210,7 @@ def reader(key, row, idx):
 if __name__=='__main__':
     validate_catalogs()
     indexes()
+    reference_pages()
     disclaimer()
     for series, rows in ROWS.items():
         for i, row in enumerate(rows):
