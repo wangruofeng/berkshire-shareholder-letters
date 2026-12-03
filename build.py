@@ -101,6 +101,16 @@ def listings(entries, prefix, by_author=False):
     return f'<div class="archive-row columns"><span>{bi("财年","Fiscal year")}</span><span>{label}</span><span>{bi("落款日期","Date signed")}</span></div><ul>{"".join(rows)}</ul>'
 
 
+def bilingual_articles(folder, key):
+    texts = []
+    for lang, locale in [('zh', 'zh-CN'), ('en', 'en')]:
+        source = ROOT/folder/f'{key}.{lang}.md'
+        fragment = subprocess.check_output(['pandoc', '-f', 'gfm', '-t', 'html5',
+            '--id-prefix', lang+'-', str(source)], text=True)
+        texts.append(f'<article data-l="{lang}" lang="{locale}">{fragment}</article>')
+    return ''.join(texts)
+
+
 def indexes():
     cards = []
     for key, info in SERIES.items():
@@ -116,8 +126,13 @@ def indexes():
     for a, names in AUTHORS.items():
         matches = [(k,r) for k,rs in ROWS.items() for r in rs if a in r['authors']+r.get('contributors',[])]
         people.append(f'<a href="authors/{a}.html">{bi(*names)}</a>')
+        heading = section_title(bi(*names), year_span([r for _, r in matches]))
+        if a in ('warren-buffett', 'charlie-munger'):
+            heading = (f'<div class="document guide"><div class="doc-head"><h1>{bi(*names)}</h1></div>'
+                       f'{bilingual_articles("authors", a)}</div>'
+                       + section_title(bi('收录的股东信', 'Letters in the archive'), year_span([r for _, r in matches])))
         body = f'''<main class="home catalog-page"><a class="back" href="../index.html#authors">{bi('作者目录','Authors')}</a>
-{section_title(bi(*names),year_span([r for _,r in matches]))}{listings(matches,'../',True)}</main>'''
+{heading}{listings(matches,'../',True)}</main>'''
         save(f'authors/{a}.html',shell(names,body,'../'))
     guides = ''.join(f'<a href="guides/{key}.html">{bi(*title)}</a>' for key, title in GUIDES.items())
     latest = ROWS['berkshire'][0]['year']
@@ -143,14 +158,8 @@ def reading_notes_index():
 
 def reference_pages(folder, pages, back_url, back_title):
     for key, title in pages.items():
-        texts = []
-        for lang, locale in [('zh', 'zh-CN'), ('en', 'en')]:
-            source = ROOT/folder/f'{key}.{lang}.md'
-            fragment = subprocess.check_output(['pandoc', '-f', 'gfm', '-t', 'html5',
-                '--id-prefix', lang+'-', str(source)], text=True)
-            texts.append(f'<article data-l="{lang}" lang="{locale}">{fragment}</article>')
         body = f'''<main class="home catalog-page guide"><a class="back" href="{back_url}">{bi(*back_title)}</a>
-<div class="document"><div class="doc-head"><h1>{bi(*title)}</h1></div>{''.join(texts)}</div></main>'''
+<div class="document"><div class="doc-head"><h1>{bi(*title)}</h1></div>{bilingual_articles(folder, key)}</div></main>'''
         save(f'{folder}/{key}.html', shell(title, body, '../'))
 
 
