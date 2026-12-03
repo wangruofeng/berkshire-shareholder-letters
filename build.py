@@ -25,6 +25,14 @@ GUIDES = {
 }
 
 
+READING_NOTES_TITLE = ('读懂股东信', 'Reading the shareholder letters')
+READING_NOTES = {
+    'economic-goodwill': (1983, ('喜诗糖果的经济商誉', 'Economic goodwill at See’s Candies')),
+    'owner-earnings': (1986, ('Scott Fetzer 的所有者收益', 'Owner earnings at Scott Fetzer')),
+    'look-through-earnings': (1993, ('少数股权投资的穿透收益', 'Look-through earnings from minority holdings')),
+}
+
+
 def bi(zh, en):
     return f'<span data-l="zh">{escape(zh)}</span><span data-l="en" lang="en">{escape(en)}</span>'
 
@@ -120,21 +128,30 @@ def indexes():
 <section class="catalog" id="catalog">{section_title(bi('按发行公司浏览','Collections'),bi(f'{sum(map(len,ROWS.values()))} 封',f'{sum(map(len,ROWS.values()))} letters'))}
 <div class="collection-grid">{"".join(cards)}</div></section><section id="authors">{section_title(bi('按作者浏览','Authors'),'')}
 <div class="author-links">{"".join(people)}</div></section>
-<section id="guides">{section_title(bi("伯克希尔资料", "Berkshire reference"), "")}<div class="author-links">{guides}</div></section></main>'''
+<section id="guides">{section_title(bi("伯克希尔资料", "Berkshire reference"), "")}<div class="author-links">{guides}<a href="reading-notes/index.html">{bi(*READING_NOTES_TITLE)}</a></div></section></main>'''
     save('index.html',shell(SITE,body))
 
 
-def reference_pages():
-    for key, title in GUIDES.items():
+def reading_notes_index():
+    cards = ''.join(
+        f'<a class="collection-card" href="{key}.html"><span>{year}</span><h3>{bi(*title)}</h3></a>'
+        for key, (year, title) in READING_NOTES.items())
+    body = f'''<main class="home catalog-page"><a class="back" href="../index.html#guides">{bi('伯克希尔资料','Berkshire reference')}</a>
+<div class="doc-head"><h1>{bi(*READING_NOTES_TITLE)}</h1></div><div class="collection-grid">{cards}</div></main>'''
+    save('reading-notes/index.html', shell(READING_NOTES_TITLE, body, '../'))
+
+
+def reference_pages(folder, pages, back_url, back_title):
+    for key, title in pages.items():
         texts = []
         for lang, locale in [('zh', 'zh-CN'), ('en', 'en')]:
-            source = ROOT/'guides'/f'{key}.{lang}.md'
+            source = ROOT/folder/f'{key}.{lang}.md'
             fragment = subprocess.check_output(['pandoc', '-f', 'gfm', '-t', 'html5',
                 '--id-prefix', lang+'-', str(source)], text=True)
             texts.append(f'<article data-l="{lang}" lang="{locale}">{fragment}</article>')
-        body = f'''<main class="home catalog-page guide"><a class="back" href="../index.html#guides">{bi('伯克希尔资料','Berkshire reference')}</a>
+        body = f'''<main class="home catalog-page guide"><a class="back" href="{back_url}">{bi(*back_title)}</a>
 <div class="document"><div class="doc-head"><h1>{bi(*title)}</h1></div>{''.join(texts)}</div></main>'''
-        save(f'guides/{key}.html', shell(title, body, '../'))
+        save(f'{folder}/{key}.html', shell(title, body, '../'))
 
 
 def disclaimer():
@@ -213,7 +230,9 @@ def reader(key, row, idx):
 if __name__=='__main__':
     validate_catalogs()
     indexes()
-    reference_pages()
+    reading_notes_index()
+    reference_pages('guides', GUIDES, '../index.html#guides', ('伯克希尔资料', 'Berkshire reference'))
+    reference_pages('reading-notes', {k: title for k, (_, title) in READING_NOTES.items()}, 'index.html', READING_NOTES_TITLE)
     disclaimer()
     for series, rows in ROWS.items():
         for i, row in enumerate(rows):

@@ -23,6 +23,14 @@
 
 资料均可切换中英文。双语源稿位于 `guides/`，由 `build.py` 生成阅读页。
 
+## 读懂股东信
+
+[专题目录](reading-notes/index.html)按三个财年重算原信中的案例。每篇附中英文切换、站内章节直达链接和伯克希尔官网原文。
+
+- [1983 · 喜诗糖果的经济商誉](reading-notes/economic-goodwill.html)
+- [1986 · Scott Fetzer 的所有者收益](reading-notes/owner-earnings.html)
+- [1993 · 少数股权投资的穿透收益](reading-notes/look-through-earnings.html)
+
 ## 阅读与来源
 
 首页可以按公司或作者进入。同一财年的两家公司各有独立页面。阅读页提供语言切换、年份选择、章节目录、离线原件和官网来源。旧版 `read/1997.html` 至 `read/2009.html` 链接仍可进入相应的韦斯科信件。
