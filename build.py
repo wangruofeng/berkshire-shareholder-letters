@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT / 'collections'
 ARCHIVE = json.loads((DATA / 'archive.json').read_text())
 AUTHORS = ARCHIVE['authors']
+PORTRAITS = json.loads((ROOT/'assets/portraits/credits.json').read_text())
 SERIES = ARCHIVE['collections']
 ROWS = {key: sorted(json.loads((DATA / key / 'catalog.json').read_text()),
                     key=lambda row: row['year'], reverse=True) for key in SERIES}
@@ -63,7 +64,7 @@ def shell(titles, body, prefix=''):
     return f'''<!doctype html><html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="{prefix}favicon.ico" type="image/x-icon">
-<title data-zh="{zh}" data-en="{en}">{zh}</title><link rel="stylesheet" href="{prefix}assets/style.css?v=9">
+<title data-zh="{zh}" data-en="{en}">{zh}</title><link rel="stylesheet" href="{prefix}assets/style.css?v=10">
 <script src="{prefix}assets/language.js"></script></head><body>
 <header><div class="bar"><a href="{prefix}index.html" class="brand"><i aria-hidden="true">B</i>Berkshire <small>{bi('股东信档案','Letter Archive')}</small></a>
 <nav><a class="source" href="{prefix}index.html#authors">{bi('按作者浏览','Authors')}</a>
@@ -111,6 +112,16 @@ def bilingual_articles(folder, key):
     return ''.join(texts)
 
 
+def author_portrait(author):
+    photo = PORTRAITS.get(author)
+    if not photo:
+        return ''
+    return f'''<figure class="author-portrait">
+<img src="../assets/portraits/{author}.jpg" width="{photo['width']}" height="{photo['height']}" aria-labelledby="author-name" alt="{escape(AUTHORS[author][1])}">
+<figcaption><a href="{photo['source']}">{bi(*photo['credit'])}</a> · <a href="{photo['license_url']}">{bi(*photo['terms'])}</a>
+<br>{bi('维基共享资源 · 黑白显示', 'Wikimedia Commons · shown in grayscale')}</figcaption></figure>'''
+
+
 def indexes():
     cards = []
     for key, info in SERIES.items():
@@ -128,8 +139,8 @@ def indexes():
         people.append(f'<a href="authors/{a}.html">{bi(*names)}</a>')
         heading = section_title(bi(*names), year_span([r for _, r in matches]))
         if any((ROOT/'authors'/f'{a}.{lang}.md').is_file() for lang in ('zh', 'en')):
-            heading = (f'<div class="document guide"><div class="doc-head"><h1>{bi(*names)}</h1></div>'
-                       f'{bilingual_articles("authors", a)}</div>'
+            heading = (f'<div class="document guide author-profile"><div class="doc-head"><h1 id="author-name">{bi(*names)}</h1></div>'
+                       f'{author_portrait(a)}{bilingual_articles("authors", a)}</div>'
                        + section_title(bi('收录的股东信', 'Letters in the archive'), year_span([r for _, r in matches])))
         body = f'''<main class="home catalog-page"><a class="back" href="../index.html#authors">{bi('作者目录','Authors')}</a>
 {heading}{listings(matches,'../',True)}</main>'''

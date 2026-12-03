@@ -200,3 +200,12 @@ article li { margin-block: .4em; }
 .guide article a { text-decoration: underline; text-underline-offset: 3px; }
 .guide table { min-width: 0; table-layout: fixed; }
 .guide th, .guide td { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+
+.author-profile { display: flow-root; }
+.author-portrait { float: right; width: 184px; margin: 0 0 16px 24px; }
+.author-portrait img { display: block; width: 100%; height: auto; filter: grayscale(1); }
+.author-portrait figcaption { margin-top: 6px; color: var(--sub); font: 12px/1.55 var(--sans); }
+.author-portrait a { text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 600px) {
+  .author-portrait { float: none; max-width: 100%; margin: 0 0 20px; }
+}

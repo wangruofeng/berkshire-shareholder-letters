@@ -1,0 +1,23 @@
+{
+  "warren-buffett": {
+    "credit": ["美国商务部国际贸易署", "U.S. International Trade Administration"],
+    "source": "https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg",
+    "terms": ["美国公有领域", "Public domain in the U.S."],
+    "license_url": "https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg#Licensing",
+    "width": 818, "height": 1090
+  },
+  "charlie-munger": {
+    "credit": ["Nick J Webb", "Nick J Webb"],
+    "source": "https://commons.wikimedia.org/wiki/File:Charlie_Munger.jpg",
+    "terms": ["CC BY 2.0", "CC BY 2.0"],
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "width": 1457, "height": 2050
+  },
+  "greg-abel": {
+    "credit": ["Tankforwin", "Tankforwin"],
+    "source": "https://commons.wikimedia.org/wiki/File:Greg_Abel.jpg",
+    "terms": ["CC BY-SA 4.0", "CC BY-SA 4.0"],
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "width": 558, "height": 658
+  }
+}
