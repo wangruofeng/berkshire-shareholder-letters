@@ -38,12 +38,18 @@ header { position: sticky; top: 0; z-index: 4; background: var(--paper); border-
 .brand i { width: 34px; height: 34px; text-align: center; background: var(--ink); color: var(--paper); font: 26px/34px Georgia, serif; }
 .brand small { font: 500 15px var(--sans); }
 nav { gap: 26px; font-size: 13px; }
-.source:hover, .repo-link:hover, footer a:hover, .back, .author-links a, .pager a { text-decoration: underline; text-underline-offset: 3px; }
+.source:hover, footer a:hover, .back, .author-links a, .pager a { text-decoration: underline; text-underline-offset: 3px; }
 .collection-card:hover h3, li .archive-row:hover b { text-decoration: underline; }
-.repo-link { display: inline-flex; align-items: center; color: var(--sub); }
-.language-toggle {
+.repo-link, .language-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 32px;
   min-height: 36px;
+}
+.repo-link img { opacity: .65; }
+.repo-link:is(:hover, :focus-visible) img { opacity: 1; }
+.language-toggle {
   padding: 4px;
   border: 0;
   background: transparent;
