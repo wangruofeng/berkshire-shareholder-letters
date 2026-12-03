@@ -146,7 +146,7 @@ td:not(:first-child) { white-space: nowrap; }
   .intro h1 { font-size: 46px; }
   .facsimile { display: none; }
   .catalog-title h2 { font-size: 26px; }
-  .archive-row { grid-template-columns: 47px minmax(0,1fr) 77px; gap: 8px; padding-inline: 0; font-size: 14px; }
+  .archive-row { grid-template-columns: 47px minmax(0,1fr) 77px; gap: 8px; padding-inline: 6px; font-size: 14px; }
   .archive-row b { font-size: 22px; }
   .archive-row time { font-size: 12px; }
   .archive-row .count { display: none; }
@@ -163,8 +163,8 @@ td:not(:first-child) { white-space: nowrap; }
 .collection-card:hover, .author-links a:hover { background: var(--hover); }
 .collection-card > span, .collection-card div, .source-links { color: var(--sub); font-size: 14px; }
 .collection-card h3 { font: 550 clamp(22px,3vw,33px) var(--serif); margin: 0; }
-.author-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; }
-.author-links a { padding: 8px 0; }
+.author-links { display: flex; flex-wrap: wrap; gap: 6px 4px; margin: 14px -6px 0; }
+.author-links a { padding: 8px 6px; }
 .source-links { line-height: 1.8; margin: 14px 0 24px; }
 .source-links a, .byline a { text-decoration: underline; text-underline-offset: 3px; }
 .byline a { margin-left: 0; }
