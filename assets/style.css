@@ -40,15 +40,15 @@ header { position: sticky; top: 0; z-index: 4; background: var(--paper); border-
 nav { gap: 26px; font-size: 13px; }
 .source:hover, footer a:hover, .back, .author-links a, .pager a { text-decoration: underline; text-underline-offset: 3px; }
 .collection-card:hover h3, li .archive-row:hover b { text-decoration: underline; }
-.repo-link, .language-toggle {
+.repo-link, .x-link, .language-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 32px;
   min-height: 36px;
 }
-.repo-link img { opacity: .65; }
-.repo-link:is(:hover, :focus-visible) img { opacity: 1; }
+:is(.repo-link, .x-link) img { opacity: .65; }
+:is(.repo-link, .x-link):is(:hover, :focus-visible) img { opacity: 1; }
 .language-toggle {
   padding: 4px;
   border: 0;
@@ -59,7 +59,7 @@ nav { gap: 26px; font-size: 13px; }
 }
 .language-toggle:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (pointer: coarse) {
-  .repo-link, .language-toggle { min-width: 44px; min-height: 44px; }
+  .repo-link, .x-link, .language-toggle { min-width: 44px; min-height: 44px; }
 }
 .hero { margin: 48px 0 64px; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: stretch; }
 .intro { padding: 20px 0; align-self: center; }
@@ -179,4 +179,11 @@ article li { margin-block: .4em; }
   .collection-card { padding: 15px 18px; gap: 5px; }
   .brand small { font-size: 11px; }
   .intro p { max-width: 26em; }
+}
+
+@media (max-width: 380px) {
+  .bar { padding-inline: 12px; }
+  .brand { display: grid; grid-template-columns: auto auto; gap: 0 7px; line-height: 1; }
+  .brand i { grid-row: span 2; }
+  .brand small { grid-column: 2; }
 }
