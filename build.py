@@ -119,7 +119,7 @@ def author_portrait(author):
     return f'''<figure class="author-portrait">
 <img src="../assets/portraits/{author}.jpg" width="{photo['width']}" height="{photo['height']}" aria-labelledby="author-name" alt="{escape(AUTHORS[author][1])}">
 <figcaption><a href="{photo['source']}">{bi(*photo['credit'])}</a> · <a href="{photo['license_url']}">{bi(*photo['terms'])}</a>
-<br>{bi('维基共享资源 · 黑白显示', 'Wikimedia Commons · shown in grayscale')}</figcaption></figure>'''
+<br>{bi('维基共享资源', 'Wikimedia Commons')}</figcaption></figure>'''
 
 
 def indexes():
