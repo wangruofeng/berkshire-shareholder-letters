@@ -1,5 +1,7 @@
 # 伯克希尔·哈撒韦股东信档案
 
+[在线阅读](https://wangruofeng.github.io/berkshire-shareholder-letters/)
+
 按发行公司、作者和财年整理股东信。直接打开 `index.html` 即可离线浏览。每个年度都提供简体中文全文、英文阅读版和官方英文原件。
 
 | 发行公司 | 财年 | 收录范围 |
@@ -39,3 +41,9 @@ build.py                       # 静态页面生成器
 ```
 
 增加年度时，将原件和双语阅读稿放进对应年度目录，在该系列的 `catalog.json` 中登记来源和署名。增加发行公司或作者时更新 `collections/archive.json`。安装 Python 3 和 Pandoc 后，在项目根目录运行 `python3 build.py` 即可重新生成网站。
+
+## 发布与许可
+
+GitHub Pages 从 `main` 分支根目录发布静态页面。修改内容或模板后，运行 `python3 build.py`，将生成的 HTML 与源文件一并推送即可更新网站。
+
+网站生成器、界面脚本和样式采用 [MIT 许可证](LICENSE)。股东信原件、译文、照片和封面保留各自的权利与来源说明。历史中英文底稿的许可见[随附文件](collections/berkshire/LICENSE-WarrenBuffett.txt)，思源宋体的网页子集按 [SIL Open Font License 1.1](assets/fonts/OFL.txt) 提供。

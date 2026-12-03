@@ -44,12 +44,13 @@ def shell(titles, body, prefix=''):
     zh, en = map(escape, titles)
     return f'''<!doctype html><html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="{prefix}favicon.ico" type="image/x-icon">
 <title data-zh="{zh}" data-en="{en}">{zh}</title><link rel="stylesheet" href="{prefix}assets/style.css">
 <script src="{prefix}assets/language.js"></script></head><body>
 <header><div class="bar"><a href="{prefix}index.html" class="brand"><i aria-hidden="true">B</i>Berkshire <small>{bi('股东信档案','Letter Archive')}</small></a>
 <nav><a class="source" href="{prefix}index.html#authors">{bi('按作者浏览','Authors')}</a><div class="switch">
 <button type="button" data-switch="zh" lang="zh-CN">简中</button><button type="button" data-switch="en" lang="en">EN</button></div></nav></div></header>
-{body}<footer><a href="{prefix}index.html">{bi(*SITE)}</a><a href="https://www.berkshirehathaway.com/">{bi('伯克希尔官网','Official website')} ↗</a></footer>
+{body}<footer><a href="{prefix}index.html">{bi(*SITE)}</a><a href="https://www.berkshirehathaway.com/">{bi('伯克希尔官网','Official website')}</a></footer>
 <script src="{prefix}assets/reader.js"></script></body></html>'''
 
 
@@ -74,9 +75,9 @@ def listings(entries, prefix, by_author=False):
         for person in r.get('contributors', []):
             zh, en = AUTHORS[person]
             detail += '<small>' + bi(f'含{zh}附文', f'Includes an essay by {en}') + '</small>'
-        rows.append(f'<li><a class="archive-row" href="{prefix}read/{key}/{y}.html"><b>{y}</b><span>{detail}</span><time>{r["date"]}</time><span class="arrow">↗</span></a></li>')
+        rows.append(f'<li><a class="archive-row" href="{prefix}read/{key}/{y}.html"><b>{y}</b><span>{detail}</span><time>{r["date"]}</time></a></li>')
     label = bi('发行公司','Issuer') if by_author else bi('署名','Author')
-    return f'<div class="archive-row columns"><span>{bi("财年","Fiscal year")}</span><span>{label}</span><span>{bi("落款日期","Date signed")}</span><span></span></div><ul>{"".join(rows)}</ul>'
+    return f'<div class="archive-row columns"><span>{bi("财年","Fiscal year")}</span><span>{label}</span><span>{bi("落款日期","Date signed")}</span></div><ul>{"".join(rows)}</ul>'
 
 
 def indexes():
@@ -84,23 +85,23 @@ def indexes():
     for key, info in SERIES.items():
         rs = ROWS[key]
         count = bi(f'{len(rs)} 个年度', f'{len(rs)} years')
-        cards.append(f'<a class="collection-card" href="read/{key}/index.html"><span>{year_span(rs)}</span><h3>{bi(*info["name"])}</h3><div>{count}<b>→</b></div></a>')
-        sources = ' · '.join(f'<a href="{url}">{bi(*AUTHORS[a])} ↗</a>' for a, url in info['sources'])
-        body = f'''<main class="home catalog-page"><a class="back" href="../../index.html">← {bi('全部系列','All collections')}</a>
+        cards.append(f'<a class="collection-card" href="read/{key}/index.html"><span>{year_span(rs)}</span><h3>{bi(*info["name"])}</h3><div>{count}</div></a>')
+        sources = ' · '.join(f'<a href="{url}">{bi(*AUTHORS[a])}</a>' for a, url in info['sources'])
+        body = f'''<main class="home catalog-page"><a class="back" href="../../index.html">{bi('全部系列','All collections')}</a>
 <div class="kicker">{escape(info['issuer'].upper())}</div>{section_title(bi(*info['name']), year_span(rs))}
 <p class="source-links">{bi('官网目录','Official indexes')}　{sources}</p>{listings([(key,r) for r in rs],'../../')}</main>'''
         save(f'read/{key}/index.html',shell(info['name'],body,'../../'))
     people = []
     for a, names in AUTHORS.items():
         matches = [(k,r) for k,rs in ROWS.items() for r in rs if a in r['authors']+r.get('contributors',[])]
-        people.append(f'<a href="authors/{a}.html">{bi(*names)} →</a>')
-        body = f'''<main class="home catalog-page"><a class="back" href="../index.html#authors">← {bi('作者目录','Authors')}</a>
+        people.append(f'<a href="authors/{a}.html">{bi(*names)}</a>')
+        body = f'''<main class="home catalog-page"><a class="back" href="../index.html#authors">{bi('作者目录','Authors')}</a>
 {section_title(bi(*names),year_span([r for _,r in matches]))}{listings(matches,'../',True)}</main>'''
         save(f'authors/{a}.html',shell(names,body,'../'))
     latest = ROWS['berkshire'][0]['year']
     body = f'''<main class="home"><section class="hero"><div class="intro"><div class="kicker">BERKSHIRE HATHAWAY</div>
 <h1>{bi('股东信档案','Shareholder Letters')}</h1><p>{bi('按发行公司、作者和财年查阅股东信，切换简体中文与英文阅读。','Browse letters by company, author and fiscal year in Chinese and English.')}</p>
-<a class="primary" href="read/berkshire/{latest}.html">{bi(f'读 {latest} 年伯克希尔股东信',f'Read the {latest} Berkshire letter')} →</a></div>
+<a class="primary" href="read/berkshire/{latest}.html">{bi(f'读 {latest} 年伯克希尔股东信',f'Read the {latest} Berkshire letter')}</a></div>
 <div class="facsimile" aria-hidden="true"><div class="paper"><img src="assets/berkshire-cover.jpg" alt=""></div></div></section>
 <section class="catalog" id="catalog">{section_title(bi('按发行公司浏览','Collections'),bi(f'{sum(map(len,ROWS.values()))} 封',f'{sum(map(len,ROWS.values()))} letters'))}
 <div class="collection-grid">{"".join(cards)}</div></section><section id="authors">{section_title(bi('按作者浏览','Authors'),'')}
@@ -144,24 +145,24 @@ def reader(key, row, idx):
     rs = ROWS[key]
     options = ''.join(f'<option value="{r["year"]}" {"selected" if r==row else ""}>{r["year"]}</option>' for r in rs)
     titles = (f'{y} 年致股东信 · {SERIES[key]["name"][0]}',f'{y} Letter · {SERIES[key]["name"][1]}')
-    older = f'<a href="{rs[idx+1]["year"]}.html">← {rs[idx+1]["year"]}</a>' if idx+1<len(rs) else ''
-    newer = f'<a href="{rs[idx-1]["year"]}.html">{rs[idx-1]["year"]} →</a>' if idx else ''
+    older = f'<a href="{rs[idx+1]["year"]}.html">{bi("上一财年","Earlier")} {rs[idx+1]["year"]}</a>' if idx+1<len(rs) else ''
+    newer = f'<a href="{rs[idx-1]["year"]}.html">{bi("下一财年","Later")} {rs[idx-1]["year"]}</a>' if idx else ''
     fmt = Path(row['original']).suffix.upper()[1:]
-    credit = f'<a href="{row["source"]}">{bi("官网原文","Official source")} ↗</a>'
+    credit = f'<a href="{row["source"]}">{bi("官网原文","Official source")}</a>'
     if row.get('translation_source'):
-        credit += f' · <a href="{row["translation_source"]}">{bi("译文底本","Translation source")} ↗</a>'
+        credit += f' · <a href="{row["translation_source"]}">{bi("译文底本","Translation source")}</a>'
     aligned = str(row.get('aligned_sections', SERIES[key].get('aligned_sections',False))).lower()
     contribution = ' · '.join(bi('附文作者：'+AUTHORS[p][0], 'Additional essay by '+AUTHORS[p][1])
                               for p in row.get('contributors', []))
-    body=f'''<main class="reading" data-aligned="{aligned}"><aside><div class="side-inner"><a class="back" href="index.html">← {bi(*SERIES[key]['name'])}</a>
+    body=f'''<main class="reading" data-aligned="{aligned}"><aside><div class="side-inner"><a class="back" href="index.html">{bi(*SERIES[key]['name'])}</a>
 <label>{bi('选择财年','Fiscal year')} <select id="year">{options}</select></label>
 <details class="sections" open><summary>{bi('本信目录','In this letter')}</summary>{''.join(toc)}</details></div></aside>
 <div class="document"><div class="doc-head"><div class="kicker">{escape(SERIES[key]['issuer'].upper())}</div><h1>{bi(f'{y} 年致股东信',f'{y} Letter to Shareholders')}</h1>
-<div class="byline">{author_links(row,'../../')} · {row['date']} <a class="original" href="{base}{row['original']}">{bi('英文原件','Original')} ({fmt}) ↗</a></div>{contribution}</div>
+<div class="byline">{author_links(row,'../../')} · {row['date']} <a class="original" href="{base}{row['original']}">{bi('英文原件','Original')} ({fmt})</a></div>{contribution}</div>
 {''.join(texts)}<p class="source-links">{credit}</p><div class="pager">{older}<a href="index.html">{bi('系列目录','Collection')}</a>{newer}</div></div></main>'''
     save(f'read/{key}/{y}.html',shell(titles,body,'../../'))
     if key=='wesco':
-        save(f'read/{y}.html',f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>{titles[0]}</title>
+        save(f'read/{y}.html',f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="../favicon.ico" type="image/x-icon"><title>{titles[0]}</title>
 <script>location.replace("wesco/{y}.html"+location.search+location.hash)</script><a href="wesco/{y}.html">韦斯科 {y} · Wesco Financial</a></html>''')
 
 
