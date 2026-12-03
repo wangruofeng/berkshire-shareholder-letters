@@ -1,4 +1,5 @@
 """根据发行公司、财年与署名生成离线双语档案。需 Python 3 和 Pandoc。"""
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 import json
@@ -6,6 +7,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parent
+STYLE_VERSION = sha256((ROOT / 'assets' / 'style.css').read_bytes()).hexdigest()[:12]
 DATA = ROOT / 'collections'
 ARCHIVE = json.loads((DATA / 'archive.json').read_text())
 AUTHORS = ARCHIVE['authors']
@@ -64,7 +66,7 @@ def shell(titles, body, prefix=''):
     return f'''<!doctype html><html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="{prefix}favicon.ico" type="image/x-icon">
-<title data-zh="{zh}" data-en="{en}">{zh}</title><link rel="stylesheet" href="{prefix}assets/style.css?v=11">
+<title data-zh="{zh}" data-en="{en}">{zh}</title><link rel="stylesheet" href="{prefix}assets/style.css?v={STYLE_VERSION}">
 <script src="{prefix}assets/language.js"></script></head><body>
 <header><div class="bar"><a href="{prefix}index.html" class="brand"><i aria-hidden="true">B</i>Berkshire <small>{bi('股东信档案','Letter Archive')}</small></a>
 <nav><a class="source" href="{prefix}index.html#authors">{bi('按作者浏览','Authors')}</a>

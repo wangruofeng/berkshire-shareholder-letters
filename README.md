@@ -67,7 +67,7 @@ build.py                       # 静态页面生成器
 
 ## 发布与许可
 
-GitHub Pages 从 `main` 分支根目录发布静态页面。修改内容或模板后，运行 `python3 build.py`，将生成的 HTML 与源文件一并推送即可更新网站。
+GitHub Pages 从 `main` 分支根目录发布静态页面。修改内容、模板或 `assets/style.css` 后，运行 `python3 build.py`，将生成的 HTML 与源文件一并推送即可更新网站。构建时会根据 CSS 文件内容自动生成样式版本号。
 
 网站生成器、界面脚本和样式采用 [MIT 许可证](LICENSE)。股东信原件、译文、照片和封面保留各自的权利与来源说明。历史中英文底稿的许可见[随附文件](collections/berkshire/LICENSE-WarrenBuffett.txt)，思源宋体的网页子集按 [SIL Open Font License 1.1](assets/fonts/OFL.txt) 提供。
 
