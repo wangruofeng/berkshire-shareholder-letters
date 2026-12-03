@@ -37,7 +37,8 @@ header { position: sticky; top: 0; z-index: 4; background: var(--paper); border-
 .brand { gap: 9px; font: 600 26px var(--serif); }
 .brand i { width: 34px; height: 34px; text-align: center; background: var(--ink); color: var(--paper); font: 26px/34px Georgia, serif; }
 .brand small { font: 500 15px var(--sans); }
-nav { gap: 26px; font-size: 13px; }
+nav { gap: 18px; font-size: 13px; }
+nav .source { margin-inline-end: 8px; }
 .source:hover, footer a:hover, .back, .author-links a, .pager a { text-decoration: underline; text-underline-offset: 3px; }
 .collection-card:hover h3, li .archive-row:hover b { text-decoration: underline; }
 .repo-link, .x-link, .language-toggle {
@@ -139,7 +140,7 @@ td:not(:first-child) { white-space: nowrap; }
   .brand { font-size: 22px; }
   .brand small { font-size: 12px; }
   .source { display: none; }
-  nav { gap: 6px; }
+  nav { gap: 4px; }
   .hero { margin: 30px 0 42px; display: block; }
   .intro { padding: 0; }
   .intro h1 { font-size: 46px; }
