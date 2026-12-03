@@ -30,7 +30,14 @@ body { margin: 0; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 [data-lang="zh"] [data-l="en"], [data-lang="en"] [data-l="zh"] { display: none !important; }
-header { position: sticky; top: 0; z-index: 4; background: var(--paper); border-bottom: 1px solid var(--rule); }
+header { position: sticky; top: 0; z-index: 4; background: var(--paper); }
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  header {
+    background: rgb(255 255 255 / 78%);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
 .bar, .home, .reading, footer { max-width: 1220px; margin: 0 auto; padding-inline: clamp(20px, 5vw, 76px); }
 .bar { height: 72px; display: flex; justify-content: space-between; align-items: center; }
 .brand, nav { display: inline-flex; align-items: center; }
