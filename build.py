@@ -1,95 +1,173 @@
-"""将中英 Markdown 编排为可离线打开的静态阅读站。依赖 Pandoc。"""
+"""根据发行公司、财年与署名生成离线双语档案。需 Python 3 和 Pandoc。"""
+from html import escape
 from pathlib import Path
+import json
 import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parent
-YEARS = range(2009, 1996, -1)
-SOURCE = 'https://www.berkshirehathaway.com/wesco/WescoHome.html'
+DATA = ROOT / 'collections'
+ARCHIVE = json.loads((DATA / 'archive.json').read_text())
+AUTHORS = ARCHIVE['authors']
+SERIES = ARCHIVE['collections']
+ROWS = {key: sorted(json.loads((DATA / key / 'catalog.json').read_text()),
+                    key=lambda row: row['year'], reverse=True) for key in SERIES}
+SITE = ('伯克希尔·哈撒韦股东信档案', 'Berkshire Hathaway Shareholder Letters')
 
 
-def bilingual(zh, en):
-    return f'<span data-l="zh">{zh}</span><span data-l="en" lang="en">{en}</span>'
+def bi(zh, en):
+    return f'<span data-l="zh">{escape(zh)}</span><span data-l="en" lang="en">{escape(en)}</span>'
 
 
-def shell(title, body, prefix=''):
-    brand = bilingual('金融文库', 'Financial Archive')
-    source = bilingual('官方网站', 'Official archive')
-    return f'''<!doctype html>
-<html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8">
+def validate_catalogs():
+    for key, rows in ROWS.items():
+        years = [row['year'] for row in rows]
+        if not years or len(set(years)) != len(years):
+            raise ValueError(f'{key}: empty collection or duplicate fiscal year')
+        for row in rows:
+            folder = DATA/key/'letters'/str(row['year'])
+            for filename in ('en.md', 'zh.md', row['original']):
+                if not (folder/filename).is_file() or not (folder/filename).stat().st_size:
+                    raise ValueError(f'Missing letter file: {folder/filename}')
+            for person in row['authors'] + row.get('contributors', []):
+                if person not in AUTHORS:
+                    raise ValueError(f'Unknown author in {folder}: {person}')
+
+
+def save(path, content):
+    dest = ROOT / path
+    dest.parent.mkdir(exist_ok=True, parents=True)
+    dest.write_text(content, encoding='utf-8')
+
+
+def shell(titles, body, prefix=''):
+    zh, en = map(escape, titles)
+    return f'''<!doctype html><html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title><link rel="stylesheet" href="{prefix}assets/style.css">
+<title data-zh="{zh}" data-en="{en}">{zh}</title><link rel="stylesheet" href="{prefix}assets/style.css">
 <script src="{prefix}assets/language.js"></script></head><body>
-<header><div class="bar"><a href="{prefix}index.html" class="brand"><i aria-hidden="true">W</i>Wesco <small>{brand}</small></a>
-<nav><a class="source" href="{SOURCE}">{source} ↗</a><div class="switch">
+<header><div class="bar"><a href="{prefix}index.html" class="brand"><i aria-hidden="true">B</i>Berkshire <small>{bi('股东信档案','Letter Archive')}</small></a>
+<nav><a class="source" href="{prefix}index.html#authors">{bi('按作者浏览','Authors')}</a><div class="switch">
 <button type="button" data-switch="zh" lang="zh-CN">简中</button><button type="button" data-switch="en" lang="en">EN</button></div></nav></div></header>
-{body}<footer><a href="{SOURCE}">Wesco Financial Corporation ↗</a><span>1997 — 2009</span></footer>
+{body}<footer><a href="{prefix}index.html">{bi(*SITE)}</a><a href="https://www.berkshirehathaway.com/">{bi('伯克希尔官网','Official website')} ↗</a></footer>
 <script src="{prefix}assets/reader.js"></script></body></html>'''
 
 
-def metadata(year):
-    source = (ROOT / f'letters/{year}.zh.md').read_text()
-    date = re.search(r'(\d{4}) 年 (\d+) 月 (\d+) 日\s*$', source).groups()
-    issued = '-'.join([date[0], date[1].zfill(2), date[2].zfill(2)])
-    pages = [9, 9, 7, 7, 8, 9, 8, 8, 8, 8, 7, 8, 7][year-1997]
-    return issued, pages
+def author_links(row, prefix):
+    return ' · '.join(f'<a href="{prefix}authors/{key}.html">{bi(*AUTHORS[key])}</a>' for key in row['authors'])
 
 
-def article(year, lang):
-    path = ROOT / f'letters/{year}.{lang}.md'
-    fragment = subprocess.check_output(
-        ['pandoc', '-f', 'gfm', '-t', 'html5', '--wrap=none', str(path)], text=True)
-    parts = re.split(r'<h2[^>]*>(.*?)</h2>', fragment, flags=re.S)
-    headings = [bilingual('业绩概览', 'Overview')] + parts[1::2]
-    chunks = [parts[0]] + parts[2::2]
+def year_span(rows):
+    years = [r['year'] for r in rows]
+    return f'{min(years)} — {max(years)}' if min(years) != max(years) else str(years[0])
+
+
+def section_title(label, meta):
+    return f'<div class="catalog-title"><h2>{label}</h2><span>{meta}</span></div>'
+
+
+def listings(entries, prefix, by_author=False):
+    rows = []
+    for key, r in sorted(entries, key=lambda v: v[1]['year'], reverse=True):
+        y = r['year']
+        detail = bi(*SERIES[key]['name']) if by_author else ' · '.join(bi(*AUTHORS[a]) for a in r['authors'])
+        for person in r.get('contributors', []):
+            zh, en = AUTHORS[person]
+            detail += '<small>' + bi(f'含{zh}附文', f'Includes an essay by {en}') + '</small>'
+        rows.append(f'<li><a class="archive-row" href="{prefix}read/{key}/{y}.html"><b>{y}</b><span>{detail}</span><time>{r["date"]}</time><span class="arrow">↗</span></a></li>')
+    label = bi('发行公司','Issuer') if by_author else bi('署名','Author')
+    return f'<div class="archive-row columns"><span>{bi("财年","Fiscal year")}</span><span>{label}</span><span>{bi("落款日期","Date signed")}</span><span></span></div><ul>{"".join(rows)}</ul>'
+
+
+def indexes():
+    cards = []
+    for key, info in SERIES.items():
+        rs = ROWS[key]
+        count = bi(f'{len(rs)} 个年度', f'{len(rs)} years')
+        cards.append(f'<a class="collection-card" href="read/{key}/index.html"><span>{year_span(rs)}</span><h3>{bi(*info["name"])}</h3><div>{count}<b>→</b></div></a>')
+        sources = ' · '.join(f'<a href="{url}">{bi(*AUTHORS[a])} ↗</a>' for a, url in info['sources'])
+        body = f'''<main class="home catalog-page"><a class="back" href="../../index.html">← {bi('全部系列','All collections')}</a>
+<div class="kicker">{escape(info['issuer'].upper())}</div>{section_title(bi(*info['name']), year_span(rs))}
+<p class="source-links">{bi('官网目录','Official indexes')}　{sources}</p>{listings([(key,r) for r in rs],'../../')}</main>'''
+        save(f'read/{key}/index.html',shell(info['name'],body,'../../'))
+    people = []
+    for a, names in AUTHORS.items():
+        matches = [(k,r) for k,rs in ROWS.items() for r in rs if a in r['authors']+r.get('contributors',[])]
+        people.append(f'<a href="authors/{a}.html">{bi(*names)} →</a>')
+        body = f'''<main class="home catalog-page"><a class="back" href="../index.html#authors">← {bi('作者目录','Authors')}</a>
+{section_title(bi(*names),year_span([r for _,r in matches]))}{listings(matches,'../',True)}</main>'''
+        save(f'authors/{a}.html',shell(names,body,'../'))
+    latest = ROWS['berkshire'][0]['year']
+    body = f'''<main class="home"><section class="hero"><div class="intro"><div class="kicker">BERKSHIRE HATHAWAY</div>
+<h1>{bi('股东信档案','Shareholder Letters')}</h1><p>{bi('按发行公司、作者和财年查阅股东信，切换简体中文与英文阅读。','Browse letters by company, author and fiscal year in Chinese and English.')}</p>
+<a class="primary" href="read/berkshire/{latest}.html">{bi(f'读 {latest} 年伯克希尔股东信',f'Read the {latest} Berkshire letter')} →</a></div>
+<div class="facsimile" aria-hidden="true"><div class="paper"><img src="assets/berkshire-cover.jpg" alt=""></div></div></section>
+<section class="catalog" id="catalog">{section_title(bi('按发行公司浏览','Collections'),bi(f'{sum(map(len,ROWS.values()))} 封',f'{sum(map(len,ROWS.values()))} letters'))}
+<div class="collection-grid">{"".join(cards)}</div></section><section id="authors">{section_title(bi('按作者浏览','Authors'),'')}
+<div class="author-links">{"".join(people)}</div></section></main>'''
+    save('index.html',shell(SITE,body))
+
+
+def article(folder, lang, base):
+    fragment = subprocess.check_output(['pandoc','-f','gfm','-t','html5','--wrap=none',
+        '--id-prefix',lang+'-',str(folder/f'{lang}.md')],text=True)
+    # Resolve manuscript-relative images and links against the annual source folder.
+    fragment = re.sub(r'((?:src|href)=")(?![a-z]+:|/|#)([^"]+)', lambda m: m[1]+base+m[2], fragment, flags=re.I)
+    headings = list(re.finditer(r'<h[1-6]([^>]*)>(.*?)</h[1-6]>',fragment,re.S))
+    chunks = [fragment[:headings[0].start()] if headings else fragment]
+    captions = [('',bi('信件开头','Opening'))]
+    for i, h in enumerate(headings):
+        captions.append((h[1],h[2]))
+        chunks.append(fragment[h.end():headings[i+1].start() if i+1<len(headings) else None])
     toc, content = [], []
-    for n, (heading, chunk) in enumerate(zip(headings, chunks)):
+    for n, (chunk,(attrs,caption)) in enumerate(zip(chunks,captions)):
+        if not n and not chunk.strip(): continue
         anchor = f'{lang}-s{n}'
-        toc.append(f'<a href="#{anchor}">{heading}</a>')
-        chunk = chunk.replace('<table', '<div class="table-scroll" tabindex="0"><table').replace('</table>', '</table></div>')
-        caption = f'<h2>{heading}</h2>' if n else ''
-        content.append(f'<section id="{anchor}" data-section="{n}">{caption}{chunk}</section>')
+        # Strip markup in heading links so footnote links cannot nest inside TOC anchors.
+        label = re.sub('<[^>]+>','',caption) if n else caption
+        toc.append(f'<a href="#{anchor}">{label}</a>')
+        h = f'<h2{attrs}>{caption}</h2>' if n else ''
+        chunk = chunk.replace('<table','<div class="table-scroll" tabindex="0"><table').replace('</table>','</table></div>')
+        content.append(f'<section id="{anchor}" data-section="{n}">{h}{chunk}</section>')
     return ''.join(toc), ''.join(content)
 
 
-def home():
-    rows = []
-    for y in YEARS:
-        issued, pages = metadata(y)
-        rows.append(f'<li><a class="archive-row" href="read/{y}.html"><b>{y}</b><span class="doc">{bilingual("致股东信","Letter to shareholders")}</span><time>{issued}</time><span class="count">{pages} {bilingual("页","pp.")}</span><span class="arrow">↗</span></a></li>')
-    cover = '<div class="facsimile" aria-hidden="true"><div class="paper"><img src="assets/2009-cover.jpg" alt=""></div></div>'
-    body = f'''<main class="home"><section class="hero"><div class="intro"><div class="kicker">WESCO FINANCIAL CORPORATION</div>
-<h1>{bilingual("致股东的信","Letters to<br>Shareholders")}</h1>
-<p>{bilingual("查理·芒格写给韦斯科金融股东的 13 封信，选自 1997 至 2009 财年年报。","Thirteen letters from Charles T. Munger to Wesco Financial shareholders, collected from the 1997–2009 annual reports.")}</p>
-<a class="primary" href="read/2009.html">{bilingual("阅读 2009 年股东信","Read the 2009 letter")} <span>→</span></a></div>{cover}</section>
-<section class="catalog" id="catalog"><div class="catalog-title"><h2>{bilingual("信件目录","The collection")}</h2><span>1997 — 2009</span></div>
-<div class="archive-row columns"><span>{bilingual("财年","Fiscal year")}</span><span>{bilingual("文档","Document")}</span><span>{bilingual("落款日期","Date signed")}</span><span class="count">PDF</span><span></span></div><ul>{''.join(rows)}</ul></section></main>'''
-    (ROOT / 'index.html').write_text(shell('Wesco · 致股东的信', body))
-
-
-def reader(y):
-    issued, pages = metadata(y)
-    toc, prose = [], []
-    for lang in ('zh', 'en'):
-        links, text = article(y, lang)
+def reader(key, row, idx):
+    y = row['year']
+    folder = DATA/key/'letters'/str(y)
+    base = f'../../collections/{key}/letters/{y}/'
+    toc, texts = [], []
+    for lang in ('zh','en'):
+        links, prose = article(folder,lang,base)
         toc.append(f'<div data-l="{lang}">{links}</div>')
-        prose.append(f'<article lang="{"zh-CN" if lang=="zh" else "en"}" data-l="{lang}">{text}</article>')
-    options = ''.join(f'<option value="{year}" {"selected" if year==y else ""}>{year}</option>' for year in YEARS)
-    older = f'<a href="{y-1}.html">← {y-1}</a>' if y > 1997 else ''
-    newer = f'<a href="{y+1}.html">{y+1} →</a>' if y < 2009 else ''
-    heading = bilingual(f'{y} 年致股东信', f'{y} Letter to Shareholders')
-    body = f'''<main class="reading"><aside><div class="side-inner"><a class="back" href="../index.html#catalog">← {bilingual("信件目录","All letters")}</a>
-<label>{bilingual("选择财年","Fiscal year")} <select id="year">{options}</select></label>
-<details class="sections" open><summary>{bilingual("本信目录","In this letter")}</summary>{''.join(toc)}</details></div></aside>
-<div class="document"><div class="doc-head"><div class="kicker">WESCO FINANCIAL CORPORATION</div><h1>{heading}</h1>
-<div class="byline">{bilingual("查理·芒格","Charles T. Munger")} <span>·</span> {issued}
-<a href="../originals/cm{y}.pdf">{bilingual("英文原件","Original PDF")} ↗</a></div></div>
-{''.join(prose)}<div class="pager">{older}<a href="../index.html#catalog">{bilingual("返回目录","All letters")}</a>{newer}</div></div></main>'''
-    (ROOT / f'read/{y}.html').write_text(shell(f'{y} · Wesco', body, '../'))
+        texts.append(f'<article data-l="{lang}" lang="{"zh-CN" if lang=="zh" else "en"}">{prose}</article>')
+    rs = ROWS[key]
+    options = ''.join(f'<option value="{r["year"]}" {"selected" if r==row else ""}>{r["year"]}</option>' for r in rs)
+    titles = (f'{y} 年致股东信 · {SERIES[key]["name"][0]}',f'{y} Letter · {SERIES[key]["name"][1]}')
+    older = f'<a href="{rs[idx+1]["year"]}.html">← {rs[idx+1]["year"]}</a>' if idx+1<len(rs) else ''
+    newer = f'<a href="{rs[idx-1]["year"]}.html">{rs[idx-1]["year"]} →</a>' if idx else ''
+    fmt = Path(row['original']).suffix.upper()[1:]
+    credit = f'<a href="{row["source"]}">{bi("官网原文","Official source")} ↗</a>'
+    if row.get('translation_source'):
+        credit += f' · <a href="{row["translation_source"]}">{bi("译文底本","Translation source")} ↗</a>'
+    aligned = str(row.get('aligned_sections', SERIES[key].get('aligned_sections',False))).lower()
+    contribution = ' · '.join(bi('附文作者：'+AUTHORS[p][0], 'Additional essay by '+AUTHORS[p][1])
+                              for p in row.get('contributors', []))
+    body=f'''<main class="reading" data-aligned="{aligned}"><aside><div class="side-inner"><a class="back" href="index.html">← {bi(*SERIES[key]['name'])}</a>
+<label>{bi('选择财年','Fiscal year')} <select id="year">{options}</select></label>
+<details class="sections" open><summary>{bi('本信目录','In this letter')}</summary>{''.join(toc)}</details></div></aside>
+<div class="document"><div class="doc-head"><div class="kicker">{escape(SERIES[key]['issuer'].upper())}</div><h1>{bi(f'{y} 年致股东信',f'{y} Letter to Shareholders')}</h1>
+<div class="byline">{author_links(row,'../../')} · {row['date']} <a class="original" href="{base}{row['original']}">{bi('英文原件','Original')} ({fmt}) ↗</a></div>{contribution}</div>
+{''.join(texts)}<p class="source-links">{credit}</p><div class="pager">{older}<a href="index.html">{bi('系列目录','Collection')}</a>{newer}</div></div></main>'''
+    save(f'read/{key}/{y}.html',shell(titles,body,'../../'))
+    if key=='wesco':
+        save(f'read/{y}.html',f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>{titles[0]}</title>
+<script>location.replace("wesco/{y}.html"+location.search+location.hash)</script><a href="wesco/{y}.html">韦斯科 {y} · Wesco Financial</a></html>''')
 
 
-if __name__ == '__main__':
-    (ROOT / 'read').mkdir(exist_ok=True)
-    home()
-    for year in YEARS:
-        reader(year)
+if __name__=='__main__':
+    validate_catalogs()
+    indexes()
+    for series, rows in ROWS.items():
+        for i, row in enumerate(rows):
+            reader(series,row,i)

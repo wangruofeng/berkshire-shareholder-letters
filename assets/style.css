@@ -62,7 +62,20 @@ footer { margin-top: 64px; padding-block: 24px; border-top: 1px solid var(--rule
 .side-inner { position: sticky; top: 95px; max-height: calc(100vh - 112px); overflow-y: auto; }
 .back { display: block; font-size: 14px; margin-bottom: 22px; }
 aside label { display: flex; align-items: center; justify-content: space-between; margin-right: 12px; font-size: 13px; color: var(--sub); }
-select { padding: 7px; background: transparent; border: 1px solid var(--rule); font: inherit; color: var(--ink); }
+#year {
+  appearance: none;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 7px 26px 7px 9px;
+  border: 1px solid var(--rule);
+  font: inherit;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23182f2a' d='M0 1 1 0 5 4 9 0 10 1 5 6Z'/%3E%3C/svg%3E") no-repeat right 8px center;
+}
+@media (forced-colors: active) {
+  #year { appearance: auto; background-image: none; padding-right: 7px; }
+}
 .sections { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 13px; }
 .sections summary { cursor: pointer; font-weight: 650; padding-bottom: 10px; }
 .sections a { display: block; padding: 7px 12px; line-height: 1.55; color: var(--sub); }
@@ -87,11 +100,11 @@ td:not(:first-child) { white-space: nowrap; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 46px; border-top: 1px solid var(--rule); padding-top: 18px; font-size: 14px; }
 @media (max-width: 800px) {
   .reading { display: block; margin-top: 18px; }
-  .side-inner { position: static; max-height: none; }
+  .side-inner { position: static; max-height: none; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 12px; }
   aside { margin-bottom: 24px; }
-  aside label { float: right; margin: -38px 0 0; gap: 8px; }
+  aside label { justify-self: end; max-width: 100%; min-width: 0; margin: 0; gap: 8px; white-space: nowrap; }
   .back { padding: 6px 0; margin-bottom: 2px; }
-  .sections { margin-top: 12px; padding-top: 9px; }
+  .sections { grid-column: 1 / -1; margin-top: 12px; padding-top: 9px; }
 }
 @media (max-width: 600px) {
   .bar { height: 60px; }
@@ -112,4 +125,33 @@ td:not(:first-child) { white-space: nowrap; }
   article { font-size: 17px; }
   article[lang="en"] { font-size: 18px; }
   footer { margin-top: 36px; }
+}
+/* 发行公司、作者和年度共用档案导航。 */
+.catalog-page { padding-top: 36px; }
+.catalog-page .kicker { margin: 25px 0 12px; }
+.collection-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; margin: 20px 0 42px; }
+.collection-card { display: grid; gap: 12px; border: 1px solid var(--rule); padding: 22px; }
+.collection-card:hover, .author-links a:hover { background: #e8ece3; }
+.collection-card > span, .collection-card div, .source-links { color: var(--sub); font-size: 14px; }
+.collection-card h3 { font: 550 clamp(22px,3vw,33px) var(--serif); margin: 0; }
+.collection-card div { display: flex; justify-content: space-between; }
+.author-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; }
+.author-links a { padding: 8px 0; }
+.source-links { line-height: 1.8; margin: 14px 0 24px; }
+.source-links a, .byline a { text-decoration: underline; text-underline-offset: 3px; }
+.byline a { margin-left: 0; }
+.byline a.original { margin-left: auto; }
+.archive-row { grid-template-columns: .8fr 2fr 1fr 20px; }
+.archive-row small { display: block; color: var(--sub); margin-top: 4px; }
+article img { max-width: 100%; height: auto; }
+article pre { max-width: 100%; overflow: auto; font: 14px/1.6 monospace; }
+article ul { list-style: disc; padding-left: 1.5em; }
+article li { margin-block: .4em; }
+#authors { scroll-margin-top: 85px; }
+@media (max-width:600px) {
+  .collection-grid { grid-template-columns: 1fr; gap: 10px; }
+  .collection-card { padding: 15px 18px; gap: 5px; }
+  .archive-row { grid-template-columns: 47px minmax(0,1fr) 77px 15px; }
+  .brand small { font-size: 11px; }
+  .intro p { max-width: 26em; }
 }

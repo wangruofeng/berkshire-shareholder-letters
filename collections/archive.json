@@ -1,0 +1,49 @@
+{
+  "authors": {
+    "warren-buffett": [
+      "沃伦·巴菲特",
+      "Warren E. Buffett"
+    ],
+    "charlie-munger": [
+      "查理·芒格",
+      "Charles T. Munger"
+    ],
+    "greg-abel": [
+      "格雷格·阿贝尔",
+      "Greg Abel"
+    ]
+  },
+  "collections": {
+    "berkshire": {
+      "name": [
+        "伯克希尔·哈撒韦",
+        "Berkshire Hathaway"
+      ],
+      "issuer": "Berkshire Hathaway Inc.",
+      "sources": [
+        [
+          "warren-buffett",
+          "https://www.berkshirehathaway.com/letters/letters.html"
+        ],
+        [
+          "greg-abel",
+          "https://www.berkshirehathaway.com/letters/gealetters.html"
+        ]
+      ]
+    },
+    "wesco": {
+      "name": [
+        "韦斯科金融",
+        "Wesco Financial"
+      ],
+      "issuer": "Wesco Financial Corporation",
+      "sources": [
+        [
+          "charlie-munger",
+          "https://www.berkshirehathaway.com/wesco/WescoHome.html"
+        ]
+      ],
+      "aligned_sections": true
+    }
+  }
+}

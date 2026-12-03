@@ -1,17 +1,41 @@
-# Wesco 致股东的信
+# 伯克希尔·哈撒韦股东信档案
 
-查理·芒格在韦斯科金融公司 1997 至 2009 财年年报中发表的 13 封股东信。每封均附简体中文全文、英文阅读版和英文原版 PDF。目录按财年排序，同时列出信末的实际落款日期。
+按发行公司、作者和财年整理股东信。直接打开 `index.html` 即可离线浏览。每个年度都提供简体中文全文、英文阅读版和官方英文原件。
 
-[官方文档目录](https://www.berkshirehathaway.com/wesco/WescoHome.html)
+| 发行公司 | 财年 | 收录范围 |
+| --- | --- | --- |
+| 伯克希尔·哈撒韦 | 1977–2024 | 沃伦·巴菲特的 48 封年度信。2014 年原件同时收录查理·芒格的五十周年附文。 |
+| 伯克希尔·哈撒韦 | 2025 | 格雷格·阿贝尔的首封年度信。 |
+| 韦斯科金融 | 1997–2009 | 查理·芒格写给韦斯科股东的 13 封信。 |
 
-## 阅读
+年度取自年报所属财年，目录同时列出信末落款日期。2007 财年伯克希尔原信的落款精确到月。
 
-下载或克隆仓库后，直接用浏览器打开 `index.html`。站点资源均随仓库提供，离线可用。在右上角切换「简中 / EN」，在信件页选择年份、跳转章节或打开英文 PDF。中文为本项目所译，历史网址、财务数据和叙述时点均按原信保留。
+## 阅读与来源
 
-## 文件
+首页可以按公司或作者进入。同一财年的两家公司各有独立页面。阅读页提供语言切换、年份选择、章节目录、离线原件和官网来源。旧版 `read/1997.html` 至 `read/2009.html` 链接仍可进入相应的韦斯科信件。
 
-- `letters/` 存放可编辑的中英文 Markdown，一年两份。
-- `originals/` 存放从伯克希尔·哈撒韦官网下载的 PDF。
-- `read/` 存放 13 个双语信件页面。
+- 官方索引：[巴菲特年度信](https://www.berkshirehathaway.com/letters/letters.html)、[阿贝尔年度信](https://www.berkshirehathaway.com/letters/gealetters.html)、[芒格致韦斯科股东信](https://www.berkshirehathaway.com/wesco/WescoHome.html)。
+- 伯克希尔 1977–2024 年中英文阅读稿以 [gptwang/WarrenBuffett 的固定版本](https://github.com/gptwang/WarrenBuffett/tree/4ccc5e7e84e82c1314673e1bdbaae2639a2ecd75) 为底本。该项目使用 DeepSeek 翻译。底本许可随附于 `collections/berkshire/LICENSE-WarrenBuffett.txt`。官方原件保留其原有权利声明。
+- 伯克希尔 2025 年和韦斯科系列的简体中文由本项目按原件翻译。本站译文均为非官方译文，查阅财务数字时可对照同页原件。
 
-修改 Markdown 后，在已安装 Python 3 和 Pandoc 的环境中运行 `python3 build.py`，即可重新生成静态网页。
+## 目录结构
+
+```text
+collections/
+  archive.json                 # 发行公司、作者及其官方索引
+  berkshire/
+    catalog.json               # 财年、署名、附文作者、落款日期、官方地址
+    letters/<财年>/
+      en.md                    # 英文阅读稿
+      zh.md                    # 简体中文阅读稿
+      original.pdf 或 original.html
+  wesco/                       # 与伯克希尔系列使用相同结构
+authors/<作者>.html             # 跨系列作者目录
+read/<系列>/index.html          # 系列目录
+read/<系列>/<财年>.html         # 年度双语阅读页
+index.html                     # 网站首页
+assets/                        # 共享样式、语言切换和页面资源
+build.py                       # 静态页面生成器
+```
+
+增加年度时，将原件和双语阅读稿放进对应年度目录，在该系列的 `catalog.json` 中登记来源和署名。增加发行公司或作者时更新 `collections/archive.json`。安装 Python 3 和 Pandoc 后，在项目根目录运行 `python3 build.py` 即可重新生成网站。
